@@ -1,5 +1,15 @@
 (() => {
   const el = (id) => document.getElementById(id);
+  document.querySelector(".items-title").after(el("quickPrices"));
+  const compact = matchMedia("(max-width:760px)");
+  const download = el("downloadInvoice");
+  function dock(){
+    if(compact.matches)document.querySelector(".mobile-view-controls").append(download);
+    else el("printInvoice").before(download);
+    download.lastChild.textContent=compact.matches?"下載 PNG":"下載發票草稿";
+  }
+  compact.addEventListener("change",dock);
+  dock();
   const panel = el("entryPanel");
   const tabs = document.querySelector(".entry-tabs");
   const heading = document.createElement("div");
@@ -79,18 +89,26 @@
     document.body.classList.add("design-help-open");
     help.showModal();
   });
-  el("closeDesignHelp").addEventListener("click", () => help.close());
+  function closeGuide(){
+    if (!help.open) return;
+    help.close();
+    restoreGuideFocus();
+  }
+  help.addEventListener("cancel",event=>{event.preventDefault();closeGuide()});
+  el("closeDesignHelp").addEventListener("click", closeGuide);
   help.addEventListener("click", (event) => {
     const bounds = help.getBoundingClientRect();
-    if (event.target === help && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) help.close();
+    if (event.target === help && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) closeGuide();
   });
-  help.addEventListener("close", () => {
+  function restoreGuideFocus() {
+    if(help.open)return;
     document.body.classList.remove("design-help-open");
     (window.matchMedia("(max-width: 760px)").matches ? menu : el("designGuide")).focus({ preventScroll: true });
     window.scrollTo(helpScroll.x, helpScroll.y);
-  });
+  }
+  help.addEventListener("close",()=>{if(document.body.classList.contains("design-help-open"))restoreGuideFocus()});
   window.addEventListener("message", (event) => {
-    if (event.source === helpFrame.contentWindow && event.data?.type === "invoice-guide:close" && help.open) help.close();
+    if (event.source === helpFrame.contentWindow && event.data?.type === "invoice-guide:close" && help.open) closeGuide();
   });
   const paperView = el("paperView");
   let paperScroll = { x: 0, y: 0 };

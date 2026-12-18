@@ -1,4 +1,6 @@
 function renderInvoicePaper(data) {
+  if(!data.invoiceDate) return '<div class="invoice-paper invoice-template vector-paper" style="padding:48px;text-align:center">開立日期待填，請先選擇日期。</div>';
+  const amounts=invoiceAmounts(data.activeRows,data.taxRate);
   const tri = data.invoiceType === "triplicate";
   const rows = data.activeRows;
   const capacity = tri ? 5 : 7;
@@ -69,7 +71,7 @@ function renderInvoicePaper(data) {
   spread(split+48,right-48,top+15,"備註");
   for(let i=1;i<=count;i++) horizontal(first+i*step,i===count?1.7:1);
   rows.forEach((r,i)=>{
-    const amount=rowAmounts(r,data.taxRate);
+    const amount=amounts[i];
     const sum=tri?amount.untaxed:amount.taxed;
     const price=Math.round(sum/r.qty*100)/100;
     const approx=Math.abs(price*r.qty-sum)>.005;
