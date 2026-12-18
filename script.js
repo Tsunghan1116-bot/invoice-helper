@@ -401,7 +401,8 @@ const state = {
       }
       const invoiceNo = document.getElementById("invoiceNo").value.trim();
       if (invoiceNo && !/^[A-Za-z]{2}\d{8}$/.test(invoiceNo)) messages.push({ type: "error", text: "發票號碼應為 2 碼英文字軌與 8 碼數字。" });
-      if (activeRows.length > 5) messages.push({ type: "warn", text: "超過紙本常見的 5 列；預覽將展開顯示全部資料，請確認如何分張或合併。" });
+      const capacity = invoiceType === "duplicate" && document.querySelector(".vector-paper") ? 7 : 5;
+      if (activeRows.length > capacity) messages.push({ type: "warn", text: `超過紙本常見的 ${capacity} 列；預覽將展開顯示全部資料，請確認如何分張或合併。` });
 
       if (activeRows.length && !state.sourceBlocked && activeRows.every((row) => row.priceType !== "pending")) {
         messages.push({ type: "ok", text: `已有 ${activeRows.length} 個有效品項，含稅總額 ${format(totals.total)}。` });
@@ -1037,7 +1038,7 @@ const state = {
         const label = doc.createElement("div");
         label.textContent = "開票草稿";
         label.style.cssText = "font:12px sans-serif;text-align:right;color:#647184;margin-bottom:8px;";
-        paper.prepend(label);
+        if (!paper.classList.contains("vector-paper")) paper.prepend(label);
         doc.body.appendChild(paper);
         await doc.fonts.ready;
         const blob = await window.htmlToImage.toBlob(paper, {

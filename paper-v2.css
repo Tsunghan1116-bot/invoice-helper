@@ -1,0 +1,11 @@
+.invoice-paper.invoice-template.vector-paper {
+  position:relative; display:block; width:900px; min-width:900px; height:auto;
+  border:0; padding:0; background:#fffefa;
+}
+.vector-paper .invoice-stamp-reminder {width:180px;height:136px;}
+@media print {
+  .invoice-stage .invoice-paper.invoice-template.vector-paper { width:100%; min-width:0; break-inside:avoid; }
+  .vector-paper svg { width:100%; height:auto; }
+  .vector-paper .invoice-stamp-reminder:has(img) { width:20%; height:auto; aspect-ratio:180/136; }
+  .design-flow, .design-workbar, .preview-actions, .preview-controls { display:none !important; }
+}
